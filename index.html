@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛺ كامب ١٠ أيام | جدول المذاكرة المركّزة</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            amiri: ['Amiri', 'serif'],
+          },
+          colors: {
+            ivory: '#FAF8F5',
+            sand: '#F2EFE9',
+            emeraldDeep: '#1B6B5A',
+            emeraldLight: '#E8F3F0',
+            honey: '#D97706',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #FAF8F5;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+    .dark body {
+      background-color: #0F172A;
+      color: #F1F5F9;
+    }
+    .font-amiri {
+      font-family: 'Amiri', serif;
+      line-height: 1.95;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+
+    /* Circular Progress Transition */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Gentle Tap Bounce for Azkar Counter */
+    @keyframes popTap {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop-tap {
+      animation: popTap 0.22s ease-out;
+    }
+
+    /* View Fade Transition */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* A3 Print Styles */
+    @media print {
+      @page {
+        size: A3 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #overview-view {
+        display: block !important;
+      }
+      #day-detail-view {
+        display: none !important;
+      }
+      .print-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+      }
+      .day-card {
+        break-inside: avoid;
+        border: 1.5px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        padding: 10px !important;
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen transition-colors duration-200 pb-20">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: CAMP OVERVIEW (الشاشة الرئيسية - نظرة عامة على الكامب)       -->
+  <!-- ===================================================================== -->
+  <div id="overview-view" class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-5 view-enter">
+
+    <!-- 1. TOP HERO CARD -->
+    <section class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xs relative overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-64 h-64 bg-[#1B6B5A]/5 dark:bg-[#1B6B5A]/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-amber-500/5 dark:bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col gap-4">
+        <!-- Top Row: Editable Grade/Subjects Pill + Utility Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="openEditSubtitleModal()" class="inline-flex items-center gap-2 bg-[#F2EFE9] dark:bg-slate-800 hover:bg-stone-200/80 dark:hover:bg-slate-700 border border-stone-200 dark:border-slate-700 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 transition group" title="اضغط لتعديل الصف والمواد">
+            <span id="hero-subtitle-pill">تانية بكالوريا · عربي · إنجليزي · تاريخ</span>
+            <span class="text-slate-400 group-hover:text-[#1B6B5A] dark:group-hover:text-emerald-400 transition">✏️</span>
+          </button>
+
+          <div class="flex items-center gap-2 no-print">
+            <span id="autosave-status-badge" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#E8F3F0] dark:bg-emerald-950/70 text-[#1B6B5A] dark:text-emerald-300 border border-[#1B6B5A]/20 dark:border-emerald-800 text-[11px] sm:text-xs font-extrabold transition">
+              <span>✅</span>
+              <span id="autosave-status-text">محفوظ تلقائياً</span>
+            </span>
+            <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl bg-[#F2EFE9] dark:bg-slate-800 hover:bg-stone-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition text-sm" title="تغيير المظهر">
+              <span id="theme-icon">🌙</span>
+            </button>
+            <button type="button" onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F2EFE9] dark:bg-slate-800 hover:bg-stone-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition">
+              <span>⚙️</span>
+              <span class="hidden sm:inline">إعدادات</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Middle Row: Title + Circular Progress Ring -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
+              <span class="text-3xl sm:text-4xl">⛺</span>
+              <span>كامب ١٠ أيام</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
+              ١٠ أيام مذاكرة مركّزة عشان نخلّص كمّ محترم من القديم مع الجديد كمان 💪 كل يوم بيفتح لوحده الساعة ١٢ بالليل، وجواه مهامه.
+            </p>
+          </div>
+
+          <!-- Circular SVG Progress Ring ("٠ من ١٠") -->
+          <div class="flex items-center gap-4 self-start sm:self-center bg-[#FAF8F5] dark:bg-slate-800/70 border border-stone-200/90 dark:border-slate-700 px-4 py-3 rounded-2xl shrink-0">
+            <div class="relative w-16 h-16 flex items-center justify-center">
+              <svg class="w-16 h-16" viewBox="0 0 68 68">
+                <circle cx="34" cy="34" r="28" fill="none" stroke="currentColor" stroke-width="6" class="text-stone-200 dark:text-slate-700" />
+                <circle id="hero-progress-circle" cx="34" cy="34" r="28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"
+                  stroke-dasharray="175.93" stroke-dashoffset="175.93"
+                  class="text-[#1B6B5A] dark:text-emerald-400 progress-ring-circle" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                <span id="ring-completed-num" class="text-base font-black text-slate-900 dark:text-white">٠</span>
+                <span class="text-[10px] font-bold text-slate-400 mt-0.5">من ١٠</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-slate-400">الإنجاز الكلي</div>
+              <div id="ring-percent-text" class="text-lg font-black text-[#1B6B5A] dark:text-emerald-400">٠٪</div>
+              <div id="ring-tasks-summary" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">٠ درس مضاف</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Interactive Mode Switcher Pill -->
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 dark:border-slate-800">
+          <button type="button" onclick="cycleScheduleMode()" class="inline-flex items-center gap-2 bg-amber-50/90 dark:bg-amber-950/40 hover:bg-amber-100/80 dark:hover:bg-amber-900/50 border border-amber-200/90 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition active:scale-[0.99]">
+            <span id="schedule-mode-text">🏫 جدول اللي رايح المدرسة</span>
+            <span class="text-[#D97706] dark:text-amber-400 font-black underline decoration-dotted underline-offset-4 mr-1">· غيّر</span>
+          </button>
+
+          <span class="text-xs font-bold text-slate-400 dark:text-slate-500">
+            👆 اضغط على أي يوم لفتح تفاصيله ومهامه وأذكاره
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STATS GRID (4 Cards) & STATUS BANNER -->
+    <section class="space-y-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- Stat 1 -->
+        <div class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-2xl p-4 text-center shadow-xs">
+          <div id="stat-total-days" class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">٠</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mt-1">من ١٠ أيام</div>
+        </div>
+
+        <!-- Stat 2 -->
+        <div class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-2xl p-4 text-center shadow-xs">
+          <div id="stat-done-days" class="text-2xl sm:text-3xl font-black text-[#1B6B5A] dark:text-emerald-400">٠</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">خلصتهم ✅</div>
+        </div>
+
+        <!-- Stat 3 -->
+        <div class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-2xl p-4 text-center shadow-xs">
+          <div id="stat-left-days" class="text-2xl sm:text-3xl font-black text-[#D97706] dark:text-amber-400">١٠</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">فاضلين ⏳</div>
+        </div>
+
+        <!-- Stat 4 (Interactive Lock/Unlock Toggle) -->
+        <button type="button" onclick="toggleLockFutureDays()" class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 hover:border-[#1B6B5A]/50 dark:hover:border-emerald-700 rounded-2xl p-4 text-center shadow-xs transition group" title="اضغط للتبديل بين فتح كل الأيام أو القفل التلقائي">
+          <div id="stat-open-days" class="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400">١٠</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1 flex items-center justify-center gap-1">
+            <span>فتحوا</span>
+            <span id="stat-open-icon">🔓</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Status Banner -->
+      <div id="camp-status-banner" class="bg-[#E8F3F0] dark:bg-emerald-950/50 border border-[#1B6B5A]/20 dark:border-emerald-800/60 rounded-2xl px-4 py-3 text-center text-xs sm:text-sm font-extrabold text-[#1B6B5A] dark:text-emerald-200">
+        ⏰ كل أيام الكامب مفتوحة 🎉
+      </div>
+    </section>
+
+    <!-- 3. DAILY INSPIRATION CARD & TODAY CALENDAR BADGE -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+      <!-- Right: Quran Verse Card -->
+      <div class="md:col-span-9 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="verse-badge-title" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#1B6B5A] dark:text-emerald-300 bg-[#E8F3F0] dark:bg-emerald-950/70 px-3 py-1 rounded-full">
+            ✨ رسالة اليوم ١٠
+          </span>
+          <button type="button" onclick="nextInspiration()" class="no-print text-xs font-bold text-slate-500 hover:text-[#1B6B5A] dark:hover:text-emerald-400 bg-[#F2EFE9] dark:bg-slate-800 px-3 py-1 rounded-full transition">
+            🔄 آية تانية
+          </button>
+        </div>
+
+        <blockquote id="verse-text" class="font-amiri text-xl sm:text-2xl md:text-[27px] font-bold text-slate-800 dark:text-slate-100 text-center my-2">
+          ﴿وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا﴾
+        </blockquote>
+
+        <div id="verse-ref" class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 text-center mt-1">
+          سورة العنكبوت · ٦٩
+        </div>
+      </div>
+
+      <!-- Left: Mini Calendar Tear-off Badge -->
+      <div class="md:col-span-3 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-3xl overflow-hidden shadow-xs flex flex-col justify-between text-center">
+        <div id="today-month" class="bg-rose-500 text-white text-xs sm:text-sm font-extrabold py-2 tracking-wide">
+          نوفمبر
+        </div>
+        <div class="py-4 px-3 flex flex-col items-center justify-center flex-1">
+          <div id="today-day-num" class="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white leading-none">
+            ٢٨
+          </div>
+          <div id="today-weekday" class="text-sm sm:text-base font-bold text-slate-500 dark:text-slate-400 mt-2">
+            الأحد
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SCHEDULE HEADER & A3 PRINT BUTTON -->
+    <section class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-2xl p-4 sm:px-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">جدول الكامب</h2>
+          <button type="button" onclick="openDateModal()" class="no-print text-xs font-bold text-[#1B6B5A] dark:text-emerald-400 hover:underline bg-[#E8F3F0] dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">
+            تعديل التاريخ 📅
+          </button>
+        </div>
+        <p id="camp-date-range" class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+          السبت ٢٨ نوفمبر ← الاثنين ٧ ديسمبر
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button type="button" onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 bg-[#F2EFE9] dark:bg-slate-800 hover:bg-stone-200/80 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-stone-200 dark:border-slate-700 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition active:scale-[0.98]">
+          <span>💾</span>
+          <span>نسخة احتياطية</span>
+        </button>
+        <label class="inline-flex items-center gap-1.5 bg-[#F2EFE9] dark:bg-slate-800 hover:bg-stone-200/80 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-stone-200 dark:border-slate-700 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition active:scale-[0.98] cursor-pointer">
+          <span>📂</span>
+          <span>استعادة</span>
+          <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+        </label>
+        <button type="button" onclick="printScheduleA3()" class="inline-flex items-center gap-2 bg-[#1B6B5A] hover:bg-[#155446] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow-xs transition active:scale-[0.98]">
+          <span>⬇️</span>
+          <span>حمّل الجدول A3</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. 10-DAY CARDS LIST -->
+    <section id="days-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 print-grid">
+      <!-- Rendered dynamically -->
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: DAY DETAIL VIEW (شاشة فتح اليوم التفصيلي)                     -->
+  <!-- ===================================================================== -->
+  <div id="day-detail-view" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-6 view-enter">
+
+    <!-- Top Navigation Bar (Back + Prev/Next Day) -->
+    <div class="flex items-center justify-between gap-2 no-print">
+      <button type="button" onclick="closeDayDetail()" class="inline-flex items-center gap-2 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 border border-stone-200 dark:border-slate-800 px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200 shadow-xs transition active:scale-95">
+        <span>→</span>
+        <span>رجوع لجدول الكامب</span>
+      </button>
+
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btn-prev-day" onclick="navigateDay(-1)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 border border-stone-200 dark:border-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-200 disabled:opacity-40 transition">
+          اليوم السابق
+        </button>
+        <button type="button" id="btn-next-day" onclick="navigateDay(1)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 border border-stone-200 dark:border-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-200 disabled:opacity-40 transition">
+          اليوم التالي
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. DAY HEADER CARD & PROGRESS BAR -->
+    <section class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xs space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <!-- Calendar Tear-off Badge -->
+          <div class="w-14 h-16 rounded-2xl overflow-hidden border border-stone-200 dark:border-slate-700 flex flex-col text-center shrink-0 shadow-2xs">
+            <div id="detail-badge-month" class="bg-rose-500 text-white text-[11px] font-extrabold py-1 leading-none">
+              نوفمبر
+            </div>
+            <div class="bg-[#FAF8F5] dark:bg-slate-800 flex-1 flex items-center justify-center">
+              <span id="detail-badge-day" class="text-xl font-black text-slate-900 dark:text-white leading-none">٢٨</span>
+            </div>
+          </div>
+
+          <div>
+            <h1 id="detail-day-title" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+              اليوم ٤ · السبت
+            </h1>
+            <p id="detail-day-subtitle" class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mt-1">
+              السبت ٢٨ نوفمبر · 🏫 جدول المدرسة
+            </p>
+          </div>
+        </div>
+
+        <!-- Edit Button ("✏️ عدّل") -->
+        <button type="button" id="btn-toggle-edit-tasks" onclick="toggleEditTasksPanel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#F2EFE9] dark:bg-slate-800 hover:bg-[#1B6B5A] hover:text-white dark:hover:bg-emerald-600 text-slate-800 dark:text-slate-100 border border-stone-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold transition shadow-2xs shrink-0">
+          <span>✏️</span>
+          <span id="btn-edit-tasks-label">عدّل</span>
+        </button>
+      </div>
+
+      <!-- "مطلوب منك النهارده ✍️" & Progress Bar -->
+      <div class="bg-[#FAF8F5] dark:bg-slate-800/60 border border-stone-200/80 dark:border-slate-700/80 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+              مطلوب منك النهارده ✍️
+            </div>
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">
+              مهام اليوم (ذاكرت + حليت)
+            </div>
+          </div>
+          <div class="text-left">
+            <span id="detail-progress-percent" class="text-xl sm:text-2xl font-black text-[#1B6B5A] dark:text-emerald-400">٠٪</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3 bg-stone-200/80 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="detail-progress-bar" class="h-full bg-gradient-to-l from-[#1B6B5A] to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Dynamic Motivation Phrase -->
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <span id="detail-motivation-text" class="text-[#D97706] dark:text-amber-400">كمّل… إنت قدها</span>
+          <span id="detail-checks-count" class="text-slate-400">٠ من ٠ خطوة</span>
+        </div>
+      </div>
+
+      <!-- Quick Add / Edit Lesson Form (Collapsible, also shown when empty) -->
+      <div id="detail-add-task-panel" class="bg-[#E8F3F0]/60 dark:bg-emerald-950/30 border border-[#1B6B5A]/25 dark:border-emerald-800/60 rounded-2xl p-4 space-y-3 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-black text-[#1B6B5A] dark:text-emerald-300">
+            ➕ إضافة درس / مهمة لليوم
+          </span>
+          <button type="button" onclick="toggleEditTasksPanel(false)" class="text-xs font-bold text-slate-400 hover:text-slate-600">إغلاق ✕</button>
+        </div>
+
+        <!-- Subject Chips -->
+        <div class="flex items-center gap-1.5 flex-wrap" id="detail-subject-chips">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <form onsubmit="handleAddDetailTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-3">
+            <input id="detail-input-subject" type="text" placeholder="المادة (إنجليزي، نحو...)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B6B5A]" />
+          </div>
+          <div class="sm:col-span-5">
+            <input id="detail-input-title" type="text" required placeholder="عنوان الدرس (مثال: Lesson 1 · Unit 2)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B6B5A]" />
+          </div>
+          <div class="sm:col-span-4 flex gap-2">
+            <input id="detail-input-subtitle" type="text" placeholder="تفاصيل (مثال: كلمات)" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B6B5A]" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#1B6B5A] hover:bg-[#155446] text-white text-xs sm:text-sm font-extrabold shrink-0 transition active:scale-95">
+              إضافة
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 2. INTERACTIVE LESSONS TABLE (الدرس | ذاكرت | حليت) -->
+      <div id="detail-tasks-container" class="overflow-hidden rounded-2xl border border-stone-200/90 dark:border-slate-800">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- 3. DAILY MOOD & REFLECTION ("💭 تقييم اليوم") -->
+    <section class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span>💭</span>
+          <span>تقييم اليوم</span>
+        </h2>
+        <p class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+          كان يومك عامل إزاي النهارده؟
+        </p>
+      </div>
+
+      <!-- 5 Mood Buttons -->
+      <div id="detail-mood-grid" class="grid grid-cols-5 gap-2 sm:gap-3">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Auto-saving Journal Textarea -->
+      <div class="space-y-1.5">
+        <textarea
+          id="detail-reflection-input"
+          rows="3"
+          oninput="handleReflectionInput(this.value)"
+          placeholder="اكتب حاجة عن يومك… إيه اللي كان صعب؟ إيه اللي فرّحك؟"
+          class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1B6B5A] transition resize-none leading-relaxed"
+        ></textarea>
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 px-1">
+          <span>✍️ يومياتك محفوظة تلقائياً على جهازك</span>
+          <span id="reflection-saved-indicator" class="text-[#1B6B5A] dark:text-emerald-400 opacity-0 transition-opacity">تم الحفظ ✓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PRAYERS & WORSHIP TRACKER ("🕌 لو إنت مسلم") -->
+    <section class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <span>🕌</span>
+            <span>لو إنت مسلم</span>
+          </h2>
+          <p class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+            علّم على اللي عملته النهارده… ربنا يتقبل منك 🤍
+          </p>
+        </div>
+        <span id="detail-prayers-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#E8F3F0] dark:bg-emerald-950/70 text-[#1B6B5A] dark:text-emerald-300">
+          ٠ / ٧
+        </span>
+      </div>
+
+      <div id="detail-prayers-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- 5. DAILY AZKAR COUNTER ("📿 أذكار اليوم") -->
+    <section class="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <span>📿</span>
+            <span>أذكار اليوم</span>
+          </h2>
+          <p class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+            دوس على العداد كل مرة تقول الذكر
+          </p>
+        </div>
+        <span id="detail-azkar-total-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-[#D97706] dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
+          إجمالي التسبيحات: ٠
+        </span>
+      </div>
+
+      <div id="detail-azkar-list" class="space-y-3">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Edit Hero Subtitle & Mode -->
+  <div id="modal-subtitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900 dark:text-white">تعديل بيانات الكامب</h3>
+        <button type="button" onclick="closeModal('modal-subtitle')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الصف والمواد (الشريط العلوي)</label>
+          <input id="input-subtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B6B5A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">وضع الدراسة الحالي</label>
+          <input id="input-mode" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B6B5A]" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-subtitle')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800">إلغاء</button>
+        <button type="button" onclick="saveSubtitleSettings()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#1B6B5A] hover:bg-[#155446] text-white">حفظ التعديلات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Edit Start Date -->
+  <div id="modal-date" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900 dark:text-white">تعديل تاريخ بداية الكامب</h3>
+        <button type="button" onclick="closeModal('modal-date')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-semibold">
+        اختر تاريخ اليوم الأول، وسيتم تحديث تواريخ وأيام الأسبوع للـ ١٠ أيام بالكامل تلقائياً.
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">تاريخ اليوم ١</label>
+        <input id="input-start-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B6B5A]" />
+      </div>
+      <div class="flex justify-between items-center pt-2">
+        <button type="button" onclick="resetDefaultDate()" class="text-xs font-bold text-slate-500 hover:text-slate-700 underline">الافتراضي (السبت ٢٨ نوفمبر)</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('modal-date')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800">إلغاء</button>
+          <button type="button" onclick="saveStartDate()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#1B6B5A] hover:bg-[#155446] text-white">تحديث الجدول</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Edit Single Lesson/Task -->
+  <div id="modal-edit-task" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900 dark:text-white">✏️ تعديل الدرس</h3>
+        <button type="button" onclick="closeModal('modal-edit-task')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">المادة</label>
+          <input id="edit-task-subject" type="text" placeholder="مثال: إنجليزي، تاريخ، عربي..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B6B5A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">عنوان الدرس</label>
+          <input id="edit-task-title" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B6B5A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الوصف الفرعي / التفاصيل (اختياري)</label>
+          <input id="edit-task-subtitle" type="text" placeholder="مثال: كلمات، الدرس الأول · الوحدة الثانية..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B6B5A]" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-edit-task')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800">إلغاء</button>
+        <button type="button" onclick="saveEditedTask()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#1B6B5A] hover:bg-[#155446] text-white">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Settings & Backup -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900 dark:text-white">⚙️ إعدادات الكامب والنسخ الاحتياطي</h3>
+        <button type="button" onclick="closeModal('modal-settings')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" onclick="exportBackupJSON()" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#FAF8F5] dark:bg-slate-800 hover:bg-stone-200/70 dark:hover:bg-slate-700 text-xs sm:text-sm font-bold transition">
+          <span>📥 تصدير نسخة احتياطية كاملة (JSON)</span>
+          <span>↗</span>
+        </button>
+
+        <label class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#FAF8F5] dark:bg-slate-800 hover:bg-stone-200/70 dark:hover:bg-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+          <span>📤 استيراد نسخة احتياطية (JSON)</span>
+          <span>↙</span>
+          <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+        </label>
+
+        <div class="pt-3 border-t border-stone-200 dark:border-slate-800">
+          <div id="reset-confirm-box" class="hidden bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-2xl p-3 mb-2 space-y-2">
+            <p class="text-xs font-bold text-rose-700 dark:text-rose-300">متأكد إنك عايز تمسح كل الدروس والتقييمات والأذكار وتبدأ من الصفر؟</p>
+            <div class="flex gap-2">
+              <button type="button" onclick="confirmClearAllData()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">أيوه، صفّر الكل</button>
+              <button type="button" onclick="document.getElementById('reset-confirm-box').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold">تراجع</button>
+            </div>
+          </div>
+          <button type="button" onclick="document.getElementById('reset-confirm-box').classList.remove('hidden')" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs sm:text-sm font-bold transition">
+            <span>🗑️ مسح جميع البيانات وتصفير الكامب</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // --- 1. Arabic Eastern Numerals & Calendar Constants ---
+    const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    function toArabicNum(num) {
+      return String(num).replace(/\d/g, d => arabicDigits[d]);
+    }
+
+    const arabicMonths = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+    const arabicWeekdays = [
+      'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'
+    ];
+
+    // --- 2. Inspirational Quran Verses ---
+    const inspirations = [
+      { badge: '✨ رسالة اليوم ١', text: '﴿وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا﴾', ref: 'سورة العنكبوت · ٦٩' },
+      { badge: '✨ رسالة اليوم', text: '﴿وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ ۝ وَأَنَّ سَعْيَهُ سَوْفَ يُرَىٰ﴾', ref: 'سورة النجم · ٣٩-٤٠' },
+      { badge: '✨ رسالة اليوم', text: '﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾', ref: 'سورة طه · ١١٤' },
+      { badge: '✨ رسالة اليوم', text: '﴿فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ ۚ إِنَّ اللَّهَ يُحِبُّ الْمُتَوَكِّلِينَ﴾', ref: 'سورة آل عمران · ١٥٩' },
+      { badge: '✨ رسالة اليوم', text: '﴿لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا﴾', ref: 'سورة البقرة · ٢٨٦' },
+      { badge: '✨ رسالة اليوم', text: '﴿إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾', ref: 'سورة الشرح · ٦' }
+    ];
+
+    // --- 3. Subject Presets & Badge Styling ---
+    const subjectPresets = [
+      { label: 'إنجليزي', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800' },
+      { label: 'تاريخ', badge: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800' },
+      { label: 'عربي', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800' },
+      { label: 'نحو', badge: 'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800' },
+      { label: 'كلمات', badge: 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800' },
+      { label: 'قصة', badge: 'bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800' },
+      { label: 'جرامر', badge: 'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-950/70 dark:text-violet-300 dark:border-violet-800' },
+      { label: 'بلاغة', badge: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800' },
+      { label: 'مراجعة', badge: 'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/70 dark:text-orange-300 dark:border-orange-800' }
+    ];
+
+    function getSubjectBadgeClass(subject) {
+      if (!subject) return 'bg-stone-100 text-slate-700 border-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+      const found = subjectPresets.find(s => s.label === subject.trim());
+      return found ? found.badge : 'bg-stone-100 text-slate-700 border-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+    }
+
+    // --- 4. Moods, Prayers & 7 Azkar Definitions ---
+    const moodsList = [
+      { id: 'tired', emoji: '😫', label: 'تعبان' },
+      { id: 'not_great', emoji: '😕', label: 'مش أوي' },
+      { id: 'okay', emoji: '😐', label: 'عادي' },
+      { id: 'good', emoji: '🙂', label: 'كويس' },
+      { id: 'awesome', emoji: '🤩', label: 'جامد جدًا' }
+    ];
+
+    const prayersList = [
+      { id: 'fajr', icon: '🌅', label: 'الفجر' },
+      { id: 'dhuhr', icon: '☀️', label: 'الظهر' },
+      { id: 'asr', icon: '🌤️', label: 'العصر' },
+      { id: 'maghrib', icon: '🌇', label: 'المغرب' },
+      { id: 'isha', icon: '🌙', label: 'العشاء' },
+      { id: 'qiyam', icon: '✨', label: 'قيام الليل' },
+      { id: 'quran', icon: '📖', label: 'وِردك من القرآن' }
+    ];
+
+    const azkarList = [
+      {
+        id: 'z1',
+        text: 'سبحان الله وبحمده',
+        hadith: '«مَن قال سبحان الله وبحمده في يوم مائة مرة، حُطّت خطاياه وإن كانت مثل زبد البحر» متفق عليه',
+        target: 100
+      },
+      {
+        id: 'z2',
+        text: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
+        hadith: '«كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي» متفق عليه',
+        target: 100
+      },
+      {
+        id: 'z3',
+        text: 'سبحان الله وبحمده، سبحان الله العظيم',
+        hadith: '«كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن» متفق عليه',
+        target: null
+      },
+      {
+        id: 'z4',
+        text: 'اللهم صلِّ وسلم على نبينا محمد ﷺ',
+        hadith: '«مَن صلّى عليّ صلاة واحدة، صلى الله عليه بها عشرًا» رواه مسلم',
+        target: null
+      },
+      {
+        id: 'z5',
+        text: 'سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر',
+        hadith: '«لأن أقول سبحان الله والحمد لله ولا إله إلا الله والله أكبر أحب إليّ مما طلعت عليه الشمس» رواه مسلم',
+        target: null
+      },
+      {
+        id: 'z6',
+        text: 'أستغفر الله وأتوب إليه',
+        hadith: '«يا أيها الناس توبوا إلى الله، فإني أتوب في اليوم إليه مائة مرة» رواه مسلم',
+        target: 100
+      },
+      {
+        id: 'z7',
+        text: 'لا حول ولا قوة إلا بالله',
+        hadith: '«ألا أدلك على كنز من كنوز الجنة؟ لا حول ولا قوة إلا بالله» متفق عليه',
+        target: null
+      }
+    ];
+
+    // --- 5. Application State (Empty Tasks by Default) ---
+    const STORAGE_KEY = 'camp10days_v3_data';
+
+    const scheduleModes = [
+      { full: '🏫 جدول اللي رايح المدرسة', short: '🏫 جدول المدرسة' },
+      { full: '🏠 جدول اللي قاعد في البيت', short: '🏠 جدول البيت' }
+    ];
+
+    function createEmptyDay(dayNumber) {
+      return {
+        dayNumber,
+        tasks: [], // Each task: { id, subject, title, subtitle, studied: bool, solved: bool }
+        mood: null,
+        reflection: '',
+        prayers: {}, // { fajr: true, ... }
+        azkar: {}    // { z1: 0, ... }
+      };
+    }
+
+    const defaultState = {
+      subtitle: 'تانية بكالوريا · عربي · إنجليزي · تاريخ',
+      modeIndex: 0,
+      customMode: '',
+      startDate: '2026-11-28', // السبت ٢٨ نوفمبر -> الاثنين ٧ ديسمبر
+      lockFutureDays: false,
+      inspirationIndex: 0,
+      darkMode: false,
+      days: Array.from({ length: 10 }, (_, idx) => createEmptyDay(idx + 1))
+    };
+
+    let state = loadState();
+    let activeDayIndex = null; // null = Overview, 0..9 = Day Detail View
+    let isEditPanelOpen = false;
+    let editingTaskInfo = null;
+    let reflectionSaveTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('camp10days_full_state_v2');
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        const merged = { ...structuredClone(defaultState), ...parsed };
+        if (!Array.isArray(merged.days) || merged.days.length !== 10) {
+          merged.days = structuredClone(defaultState.days);
+        } else {
+          merged.days = merged.days.map((d, i) => ({
+            ...createEmptyDay(i + 1),
+            ...d,
+            tasks: Array.isArray(d.tasks) ? d.tasks : [],
+            prayers: d.prayers || {},
+            azkar: d.azkar || {}
+          }));
+        }
+        return merged;
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const statusText = document.getElementById('autosave-status-text');
+        if (statusText) {
+          statusText.textContent = 'جاري الحفظ...';
+          clearTimeout(window._saveBadgeTimer);
+          window._saveBadgeTimer = setTimeout(() => {
+            statusText.textContent = 'محفوظ تلقائياً';
+          }, 450);
+        }
+      } catch (e) {
+        console.error('Storage error:', e);
+        showToast('تعذّر الحفظ التلقائي في المتصفح!');
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Storage error:', e);
+      }
+    }
+
+    // --- 6. Helper Functions ---
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function parseISODateLocal(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getDayDateInfo(dayIndex) {
+      const base = parseISODateLocal(state.startDate);
+      const date = new Date(base);
+      date.setDate(base.getDate() + dayIndex);
+      return {
+        dateObj: date,
+        dayNumAr: toArabicNum(date.getDate()),
+        monthName: arabicMonths[date.getMonth()],
+        weekdayName: arabicWeekdays[date.getDay()]
+      };
+    }
+
+    function getDayProgress(day) {
+      const totalTasks = day.tasks.length;
+      if (totalTasks === 0) {
+        return { totalTasks: 0, totalChecks: 0, doneChecks: 0, percent: 0, isComplete: false };
+      }
+      const totalChecks = totalTasks * 2; // ذاكرت + حليت
+      let doneChecks = 0;
+      day.tasks.forEach(t => {
+        if (t.studied) doneChecks++;
+        if (t.solved) doneChecks++;
+      });
+      const percent = Math.round((doneChecks / totalChecks) * 100);
+      return {
+        totalTasks,
+        totalChecks,
+        doneChecks,
+        percent,
+        isComplete: doneChecks === totalChecks
+      };
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-lg border border-slate-700/70 transition-all duration-300 translate-y-2 opacity-0';
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function triggerCelebration() {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 75, spread: 65, origin: { y: 0.7 } });
+      }
+    }
+
+    // --- 7. Theme ---
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (state.darkMode) {
+        html.classList.add('dark');
+        icon.textContent = '☀️';
+      } else {
+        html.classList.remove('dark');
+        icon.textContent = '🌙';
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+    }
+
+    // --- 8. Overview Rendering ---
+    function renderOverview() {
+      document.getElementById('hero-subtitle-pill').textContent = state.subtitle;
+
+      const currentMode = scheduleModes[state.modeIndex % scheduleModes.length];
+      document.getElementById('schedule-mode-text').textContent = state.customMode || currentMode.full;
+
+      let completedDaysCount = 0;
+      let totalLessonsCount = 0;
+
+      state.days.forEach(day => {
+        const prog = getDayProgress(day);
+        totalLessonsCount += prog.totalTasks;
+        if (prog.isComplete) completedDaysCount++;
+      });
+
+      const remainingDays = 10 - completedDaysCount;
+      const overallPercent = Math.round((completedDaysCount / 10) * 100);
+
+      // Ring
+      const circumference = 2 * Math.PI * 28;
+      const offset = circumference - (completedDaysCount / 10) * circumference;
+      document.getElementById('hero-progress-circle').style.strokeDashoffset = offset;
+      document.getElementById('ring-completed-num').textContent = toArabicNum(completedDaysCount);
+      document.getElementById('ring-percent-text').textContent = `${toArabicNum(overallPercent)}٪`;
+      document.getElementById('ring-tasks-summary').textContent = `${toArabicNum(totalLessonsCount)} درس مضاف`;
+
+      // 4 Stats
+      document.getElementById('stat-total-days').textContent = toArabicNum(completedDaysCount);
+      document.getElementById('stat-done-days').textContent = toArabicNum(completedDaysCount);
+      document.getElementById('stat-left-days').textContent = toArabicNum(remainingDays);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      let openCount = 10;
+      if (state.lockFutureDays) {
+        openCount = 0;
+        for (let i = 0; i < 10; i++) {
+          const dInfo = getDayDateInfo(i);
+          dInfo.dateObj.setHours(0, 0, 0, 0);
+          if (dInfo.dateObj <= today) openCount++;
+        }
+        if (openCount === 0) openCount = 1;
+      }
+
+      document.getElementById('stat-open-days').textContent = toArabicNum(openCount);
+      document.getElementById('stat-open-icon').textContent = openCount === 10 ? '🔓' : '🔐';
+
+      const banner = document.getElementById('camp-status-banner');
+      if (completedDaysCount === 10) {
+        banner.textContent = '🏆 مبروك! خلّصت الـ ١٠ أيام كلهم بنجاح 🎉';
+      } else if (openCount === 10) {
+        banner.textContent = '⏰ كل أيام الكامب مفتوحة 🎉';
+      } else {
+        banner.textContent = `⏰ مفتوح لحد دلوقتي ${toArabicNum(openCount)} من ١٠ أيام · كل يوم بيفتح الساعة ١٢ بالليل`;
+      }
+
+      // Inspiration
+      const insp = inspirations[state.inspirationIndex % inspirations.length];
+      document.getElementById('verse-badge-title').textContent = insp.badge;
+      document.getElementById('verse-text').textContent = insp.text;
+      document.getElementById('verse-ref').textContent = insp.ref;
+
+      // Mini Calendar Tear-off Badge
+      const now = new Date();
+      document.getElementById('today-month').textContent = arabicMonths[now.getMonth()];
+      document.getElementById('today-day-num').textContent = toArabicNum(now.getDate());
+      document.getElementById('today-weekday').textContent = arabicWeekdays[now.getDay()];
+
+      // Date Range
+      const firstDay = getDayDateInfo(0);
+      const lastDay = getDayDateInfo(9);
+      document.getElementById('camp-date-range').textContent =
+        `${firstDay.weekdayName} ${firstDay.dayNumAr} ${firstDay.monthName} ← ${lastDay.weekdayName} ${lastDay.dayNumAr} ${lastDay.monthName}`;
+
+      // Render 10 Day Cards
+      const grid = document.getElementById('days-grid');
+      grid.innerHTML = '';
+
+      state.days.forEach((day, idx) => {
+        const dInfo = getDayDateInfo(idx);
+        const dayMidnight = new Date(dInfo.dateObj);
+        dayMidnight.setHours(0, 0, 0, 0);
+
+        const isLocked = state.lockFutureDays && idx > 0 && dayMidnight > today;
+        const prog = getDayProgress(day);
+        const moodObj = moodsList.find(m => m.id === day.mood);
+        const prayersDoneCount = Object.values(day.prayers).filter(Boolean).length;
+
+        // Status Pill
+        let statusPill = '';
+        if (isLocked) {
+          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">🔒 مقفول</span>`;
+        } else if (prog.isComplete) {
+          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">✅ ١٠٠٪</span>`;
+        } else if (prog.percent > 0) {
+          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800">✏️ ${toArabicNum(prog.percent)}٪</span>`;
+        } else {
+          statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F2EFE9] text-slate-600 dark:bg-slate-800 dark:text-slate-300">✏️ مفتوح</span>`;
+        }
+
+        // Preview of Lessons inside Overview Card
+        let lessonsPreviewHtml = '';
+        if (prog.totalTasks === 0) {
+          lessonsPreviewHtml = `
+            <div class="py-3.5 px-3 rounded-2xl border border-dashed border-stone-200 dark:border-slate-800 bg-[#FAF8F5] dark:bg-slate-800/30 text-center">
+              <span class="text-xs font-bold text-slate-400 dark:text-slate-500">
+                اضغط لفتح اليوم وإضافة دروسك ومهامك ✍️
+              </span>
+            </div>
+          `;
+        } else {
+          lessonsPreviewHtml = `<div class="space-y-1.5">` + day.tasks.map(t => {
+            const bothDone = t.studied && t.solved;
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF8F5] dark:bg-slate-800/50 border border-stone-200/70 dark:border-slate-800">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${t.subject ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border shrink-0 ${getSubjectBadgeClass(t.subject)}">${escapeHtml(t.subject)}</span>` : ''}
+                  <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate ${bothDone ? 'line-through opacity-55' : ''}">
+                    ${escapeHtml(t.title)}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px] font-bold shrink-0">
+                  <span class="${t.studied ? 'text-[#1B6B5A] dark:text-emerald-400' : 'text-slate-300 dark:text-slate-600'}" title="ذاكرت">📖</span>
+                  <span class="${t.solved ? 'text-[#1B6B5A] dark:text-emerald-400' : 'text-slate-300 dark:text-slate-600'}" title="حليت">✍️</span>
+                </div>
+              </div>
+            `;
+          }).join('') + `</div>`;
+        }
+
+        const card = document.createElement('article');
+        card.onclick = () => {
+          if (isLocked) {
+            showToast('اليوم ده مقفول حالياً.. اضغط على بطاقة "فتحوا 🔐" فوق لفتح كل الأيام');
+            return;
+          }
+          openDayDetail(idx);
+        };
+        card.className = `day-card group cursor-pointer bg-white dark:bg-slate-900 border ${
+          prog.isComplete
+            ? 'border-[#1B6B5A]/50 dark:border-emerald-700 ring-1 ring-[#1B6B5A]/20'
+            : 'border-stone-200/90 dark:border-slate-800 hover:border-[#1B6B5A]/60 dark:hover:border-emerald-600'
+        } rounded-3xl p-4 sm:p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3.5 ${isLocked ? 'opacity-75' : ''}`;
+
+        card.innerHTML = `
+          <!-- Header -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <!-- Tear-off Mini Date Badge -->
+              <div class="w-12 h-13 rounded-2xl overflow-hidden border border-stone-200 dark:border-slate-700 flex flex-col text-center shrink-0">
+                <span class="bg-rose-500 text-white text-[10px] font-extrabold py-0.5 leading-none">${dInfo.monthName}</span>
+                <span class="bg-[#FAF8F5] dark:bg-slate-800 text-base font-black text-slate-900 dark:text-white py-1 leading-none">${dInfo.dayNumAr}</span>
+              </div>
+
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white group-hover:text-[#1B6B5A] dark:group-hover:text-emerald-400 transition">
+                  اليوم ${toArabicNum(day.dayNumber)} · ${dInfo.weekdayName}
+                </h3>
+                <div class="text-xs font-bold text-slate-400 dark:text-slate-500">
+                  ${dInfo.dayNumAr} ${dInfo.monthName}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              ${statusPill}
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          ${prog.totalTasks > 0 ? `
+            <div class="w-full h-1.5 bg-stone-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-[#1B6B5A] dark:bg-emerald-500 rounded-full transition-all duration-300" style="width: ${prog.percent}%"></div>
+            </div>
+          ` : ''}
+
+          <!-- Lessons Preview -->
+          <div class="flex-1">
+            ${lessonsPreviewHtml}
+          </div>
+
+          <!-- Card Footer Summary & Open CTA -->
+          <div class="pt-2 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold">
+            <div class="flex items-center gap-2 text-slate-400">
+              ${moodObj ? `<span title="تقييم اليوم">${moodObj.emoji} ${moodObj.label}</span>` : ''}
+              ${prayersDoneCount > 0 ? `<span>🕌 ${toArabicNum(prayersDoneCount)}/٧</span>` : ''}
+            </div>
+            <span class="text-[#1B6B5A] dark:text-emerald-400 font-extrabold group-hover:-translate-x-1 transition-transform inline-flex items-center gap-1 no-print">
+              <span>افتح اليوم</span>
+              <span>←</span>
+            </span>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    // --- 9. Day Detail View Navigation & Rendering ---
+    function openDayDetail(dayIndex) {
+      activeDayIndex = dayIndex;
+      const day = state.days[dayIndex];
+      // Automatically expand the add-lesson panel if the day has no lessons yet
+      isEditPanelOpen = day.tasks.length === 0;
+
+      document.getElementById('overview-view').classList.add('hidden');
+      const detailView = document.getElementById('day-detail-view');
+      detailView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      renderDayDetail();
+    }
+
+    function closeDayDetail() {
+      activeDayIndex = null;
+      document.getElementById('day-detail-view').classList.add('hidden');
+      document.getElementById('overview-view').classList.remove('hidden');
+      renderOverview();
+    }
+
+    function navigateDay(delta) {
+      if (activeDayIndex === null) return;
+      const nextIdx = activeDayIndex + delta;
+      if (nextIdx >= 0 && nextIdx < 10) {
+        openDayDetail(nextIdx);
+      }
+    }
+
+    function toggleEditTasksPanel(forceState) {
+      isEditPanelOpen = typeof forceState === 'boolean' ? forceState : !isEditPanelOpen;
+      const panel = document.getElementById('detail-add-task-panel');
+      const btnLabel = document.getElementById('btn-edit-tasks-label');
+      if (isEditPanelOpen) {
+        panel.classList.remove('hidden');
+        btnLabel.textContent = 'تم';
+        document.getElementById('detail-input-title').focus();
+      } else {
+        panel.classList.add('hidden');
+        btnLabel.textContent = 'عدّل';
+      }
+    }
+
+    function renderDayDetail() {
+      if (activeDayIndex === null) return;
+      const day = state.days[activeDayIndex];
+      const dInfo = getDayDateInfo(activeDayIndex);
+      const prog = getDayProgress(day);
+
+      // Prev / Next Buttons
+      document.getElementById('btn-prev-day').disabled = activeDayIndex === 0;
+      document.getElementById('btn-next-day').disabled = activeDayIndex === 9;
+
+      // Header Badge & Title
+      document.getElementById('detail-badge-month').textContent = dInfo.monthName;
+      document.getElementById('detail-badge-day').textContent = dInfo.dayNumAr;
+      document.getElementById('detail-day-title').textContent = `اليوم ${toArabicNum(day.dayNumber)} · ${dInfo.weekdayName}`;
+
+      const modeObj = scheduleModes[state.modeIndex % scheduleModes.length];
+      const modeShort = state.customMode || modeObj.short;
+      document.getElementById('detail-day-subtitle').textContent = `${dInfo.weekdayName} ${dInfo.dayNumAr} ${dInfo.monthName} · ${modeShort}`;
+
+      // Progress & Motivation Phrase
+      document.getElementById('detail-progress-percent').textContent = `${toArabicNum(prog.percent)}٪`;
+      document.getElementById('detail-progress-bar').style.width = `${prog.percent}%`;
+      document.getElementById('detail-checks-count').textContent = `${toArabicNum(prog.doneChecks)} من ${toArabicNum(prog.totalChecks)} خطوة`;
+
+      const motEl = document.getElementById('detail-motivation-text');
+      if (prog.totalTasks === 0) {
+        motEl.textContent = 'كمّل… إنت قدها (ضيف دروسك عشان تبدأ)';
+      } else if (prog.percent === 0) {
+        motEl.textContent = 'كمّل… إنت قدها';
+      } else if (prog.percent < 50) {
+        motEl.textContent = 'بداية حلوة! استمر 💪';
+      } else if (prog.percent < 100) {
+        motEl.textContent = 'عاش يا بطل، قربت تخلّص! 🔥';
+      } else {
+        motEl.textContent = 'أنت أسطورة، خلّصت اليوم بالكامل! 🎉';
+      }
+
+      // Add Lesson Panel visibility
+      const panel = document.getElementById('detail-add-task-panel');
+      const btnLabel = document.getElementById('btn-edit-tasks-label');
+      if (isEditPanelOpen) {
+        panel.classList.remove('hidden');
+        btnLabel.textContent = 'تم';
+      } else {
+        panel.classList.add('hidden');
+        btnLabel.textContent = 'عدّل';
+      }
+
+      // Subject Quick Chips
+      const chipsContainer = document.getElementById('detail-subject-chips');
+      chipsContainer.innerHTML = subjectPresets.map(s => `
+        <button type="button" onclick="fillSubjectInput('${s.label}')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border transition hover:scale-105 ${s.badge}">
+          ${s.label}
+        </button>
+      `).join('');
+
+      // Render Lessons Table (الدرس | ذاكرت | حليت)
+      renderDetailLessonsTable(day);
+
+      // Render Mood & Reflection
+      renderDetailMoodAndReflection(day);
+
+      // Render Prayers ("🕌 لو إنت مسلم")
+      renderDetailPrayers(day);
+
+      // Render Azkar ("📿 أذكار اليوم")
+      renderDetailAzkar(day);
+    }
+
+    function fillSubjectInput(subjectName) {
+      const inp = document.getElementById('detail-input-subject');
+      inp.value = subjectName;
+      document.getElementById('detail-input-title').focus();
+    }
+
+    function renderDetailLessonsTable(day) {
+      const container = document.getElementById('detail-tasks-container');
+
+      if (day.tasks.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center bg-[#FAF8F5] dark:bg-slate-800/40 space-y-2">
+            <div class="text-3xl">📚</div>
+            <p class="text-sm font-extrabold text-slate-600 dark:text-slate-300">
+              لسه مفيش دروس متسجلة لليوم ده
+            </p>
+            <p class="text-xs font-semibold text-slate-400">
+              اكتب المادة واسم الدرس في الخانات اللي فوق واضغط "إضافة"
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const rowsHtml = day.tasks.map((task, idx) => {
+        const isRowComplete = task.studied && task.solved;
+        return `
+          <tr class="border-t border-stone-200/80 dark:border-slate-800 transition ${
+            isRowComplete ? 'bg-[#E8F3F0]/40 dark:bg-emerald-950/20' : 'bg-white dark:bg-slate-900 hover:bg-[#FAF8F5] dark:hover:bg-slate-800/40'
+          }">
+            <!-- الدرس -->
+            <td class="p-3.5 sm:p-4 align-middle">
+              <div class="flex flex-col items-start gap-1">
+                ${task.subject ? `
+                  <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-md border ${getSubjectBadgeClass(task.subject)}">
+                    ${escapeHtml(task.subject)}
+                  </span>
+                ` : ''}
+                <div class="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-snug ${isRowComplete ? 'line-through opacity-60' : ''}">
+                  ${escapeHtml(task.title)}
+                </div>
+                ${task.subtitle ? `
+                  <div class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    ${escapeHtml(task.subtitle)}
+                  </div>
+                ` : ''}
+              </div>
+            </td>
+
+            <!-- ذاكرت -->
+            <td class="p-3 text-center align-middle w-20 sm:w-24">
+              <button type="button" onclick="toggleLessonCheck('${task.id}', 'studied')" aria-label="ذاكرت"
+                class="w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-xl border-2 flex items-center justify-center transition active:scale-90 ${
+                  task.studied
+                    ? 'bg-[#1B6B5A] border-[#1B6B5A] text-white shadow-xs'
+                    : 'bg-[#FAF8F5] dark:bg-slate-800 border-stone-300 dark:border-slate-600 hover:border-[#1B6B5A]'
+                }">
+                ${task.studied ? '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+            </td>
+
+            <!-- حليت -->
+            <td class="p-3 text-center align-middle w-20 sm:w-24">
+              <button type="button" onclick="toggleLessonCheck('${task.id}', 'solved')" aria-label="حليت"
+                class="w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-xl border-2 flex items-center justify-center transition active:scale-90 ${
+                  task.solved
+                    ? 'bg-[#D97706] border-[#D97706] text-white shadow-xs'
+                    : 'bg-[#FAF8F5] dark:bg-slate-800 border-stone-300 dark:border-slate-600 hover:border-[#D97706]'
+                }">
+                ${task.solved ? '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+            </td>
+
+            <!-- Edit / Delete Controls (visible in Edit mode or subtle icons) -->
+            <td class="p-2 text-center align-middle w-16 ${isEditPanelOpen ? '' : 'opacity-60 hover:opacity-100'}">
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" onclick="openEditTaskModal(${activeDayIndex}, '${task.id}')" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 text-xs" title="تعديل">✏️</button>
+                <button type="button" onclick="deleteDetailTask('${task.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs" title="حذف">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-[#F2EFE9] dark:bg-slate-800/90 text-xs sm:text-sm font-black text-slate-700 dark:text-slate-200">
+                <th class="p-3.5 sm:p-4">الدرس</th>
+                <th class="p-3 text-center w-20 sm:w-24">ذاكرت</th>
+                <th class="p-3 text-center w-20 sm:w-24">حليت</th>
+                <th class="p-2 text-center w-16"></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function handleAddDetailTask(event) {
+      event.preventDefault();
+      if (activeDayIndex === null) return;
+
+      const subjInput = document.getElementById('detail-input-subject');
+      const titleInput = document.getElementById('detail-input-title');
+      const subTitleInput = document.getElementById('detail-input-subtitle');
+
+      const subject = subjInput.value.trim();
+      const title = titleInput.value.trim();
+      const subtitle = subTitleInput.value.trim();
+
+      if (!title) return;
+
+      state.days[activeDayIndex].tasks.push({
+        id: 'lesson_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        subject,
+        title,
+        subtitle,
+        studied: false,
+        solved: false
+      });
+
+      titleInput.value = '';
+      subTitleInput.value = '';
+      saveState();
+      renderDayDetail();
+      document.getElementById('detail-input-title').focus();
+      showToast('تمت إضافة الدرس بنجاح ✅');
+    }
+
+    function toggleLessonCheck(taskId, field) {
+      if (activeDayIndex === null) return;
+      const day = state.days[activeDayIndex];
+      const task = day.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const wasDayComplete = getDayProgress(day).isComplete;
+      task[field] = !task[field];
+      const isNowDayComplete = getDayProgress(day).isComplete;
+
+      saveState();
+      renderDayDetail();
+
+      if (!wasDayComplete && isNowDayComplete) {
+        triggerCelebration();
+        showToast(`عاش يا بطل! خلّصت اليوم ${toArabicNum(day.dayNumber)} بنسبة ١٠٠٪ 🎉`);
+      }
+    }
+
+    function deleteDetailTask(taskId) {
+      if (activeDayIndex === null) return;
+      state.days[activeDayIndex].tasks = state.days[activeDayIndex].tasks.filter(t => t.id !== taskId);
+      saveState();
+      renderDayDetail();
+      showToast('تم حذف الدرس');
+    }
+
+    // --- 10. Mood & Reflection ---
+    function renderDetailMoodAndReflection(day) {
+      const moodGrid = document.getElementById('detail-mood-grid');
+      moodGrid.innerHTML = moodsList.map(m => {
+        const isSelected = day.mood === m.id;
+        return `
+          <button type="button" onclick="selectDayMood('${m.id}')"
+            class="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl border-2 transition active:scale-95 ${
+              isSelected
+                ? 'bg-[#E8F3F0] dark:bg-emerald-950/70 border-[#1B6B5A] dark:border-emerald-500 shadow-xs scale-[1.03]'
+                : 'bg-[#FAF8F5] dark:bg-slate-800/60 border-stone-200/80 dark:border-slate-700 hover:border-stone-300 dark:hover:border-slate-600'
+            }">
+            <span class="text-2xl sm:text-3xl leading-none">${m.emoji}</span>
+            <span class="text-[11px] sm:text-xs font-extrabold ${isSelected ? 'text-[#1B6B5A] dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'}">
+              ${m.label}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const textarea = document.getElementById('detail-reflection-input');
+      if (textarea.value !== (day.reflection || '')) {
+        textarea.value = day.reflection || '';
+      }
+    }
+
+    function selectDayMood(moodId) {
+      if (activeDayIndex === null) return;
+      const day = state.days[activeDayIndex];
+      day.mood = day.mood === moodId ? null : moodId;
+      saveState();
+      renderDetailMoodAndReflection(day);
+    }
+
+    function handleReflectionInput(val) {
+      if (activeDayIndex === null) return;
+      state.days[activeDayIndex].reflection = val;
+      saveState();
+      const indicator = document.getElementById('reflection-saved-indicator');
+      indicator.classList.remove('opacity-0');
+      clearTimeout(reflectionSaveTimer);
+      reflectionSaveTimer = setTimeout(() => {
+        indicator.classList.add('opacity-0');
+      }, 1500);
+    }
+
+    // --- 11. Prayers & Worship ("🕌 لو إنت مسلم") ---
+    function renderDetailPrayers(day) {
+      const doneCount = prayersList.filter(p => day.prayers[p.id]).length;
+      document.getElementById('detail-prayers-badge').textContent = `${toArabicNum(doneCount)} / ٧`;
+
+      const grid = document.getElementById('detail-prayers-grid');
+      grid.innerHTML = prayersList.map(p => {
+        const isChecked = !!day.prayers[p.id];
+        return `
+          <button type="button" onclick="togglePrayer('${p.id}')"
+            class="flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-2xl border-2 text-right transition active:scale-95 ${
+              isChecked
+                ? 'bg-[#E8F3F0] dark:bg-emerald-950/60 border-[#1B6B5A] dark:border-emerald-500 text-[#1B6B5A] dark:text-emerald-200 shadow-2xs'
+                : 'bg-[#FAF8F5] dark:bg-slate-800/60 border-stone-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-stone-300'
+            }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg sm:text-xl shrink-0">${p.icon}</span>
+              <span class="text-xs sm:text-sm font-extrabold truncate">${p.label}</span>
+            </div>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+              isChecked ? 'bg-[#1B6B5A] text-white' : 'border border-stone-300 dark:border-slate-600'
+            }">
+              ${isChecked ? '✓' : ''}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function togglePrayer(prayerId) {
+      if (activeDayIndex === null) return;
+      const day = state.days[activeDayIndex];
+      day.prayers[prayerId] = !day.prayers[prayerId];
+      saveState();
+      renderDetailPrayers(day);
+    }
+
+    // --- 12. Daily Azkar Counter ("📿 أذكار اليوم") ---
+    function renderDetailAzkar(day) {
+      let totalCount = 0;
+      azkarList.forEach(z => {
+        totalCount += (day.azkar[z.id] || 0);
+      });
+      document.getElementById('detail-azkar-total-badge').textContent = `إجمالي التسبيحات: ${toArabicNum(totalCount)}`;
+
+      const listEl = document.getElementById('detail-azkar-list');
+      listEl.innerHTML = azkarList.map(z => {
+        const count = day.azkar[z.id] || 0;
+        const targetReached = z.target && count >= z.target;
+        return `
+          <div class="p-4 rounded-2xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+            targetReached
+              ? 'bg-[#E8F3F0]/60 dark:bg-emerald-950/30 border-[#1B6B5A]/40 dark:border-emerald-700'
+              : 'bg-[#FAF8F5] dark:bg-slate-800/50 border-stone-200/90 dark:border-slate-700/80'
+          }">
+            <div class="space-y-1.5 flex-1">
+              <div class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-snug">
+                ${z.text}
+              </div>
+              <p class="font-amiri text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                ${z.hadith}
+              </p>
+            </div>
+
+            <!-- Interactive Tap Counter & Reset -->
+            <div class="flex items-center justify-end gap-2 shrink-0">
+              ${count > 0 ? `
+                <button type="button" onclick="resetZikrCount('${z.id}')" class="p-2 rounded-xl text-xs font-bold text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="تصفير العداد">
+                  ↺
+                </button>
+              ` : ''}
+
+              <button type="button" id="zikr-btn-${z.id}" onclick="incrementZikrCount('${z.id}')"
+                class="min-w-[84px] h-14 px-4 rounded-2xl font-black flex flex-col items-center justify-center shadow-xs transition select-none cursor-pointer ${
+                  targetReached
+                    ? 'bg-[#1B6B5A] text-white'
+                    : 'bg-white dark:bg-slate-900 hover:bg-[#1B6B5A] hover:text-white dark:hover:bg-emerald-600 text-[#1B6B5A] dark:text-emerald-300 border-2 border-[#1B6B5A]/30 dark:border-emerald-700'
+                }">
+                <span class="text-lg sm:text-xl leading-none">${toArabicNum(count)}</span>
+                <span class="text-[10px] font-bold opacity-80 mt-0.5">
+                  ${z.target ? `من ${toArabicNum(z.target)}` : 'دوس للعد'}
+                </span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function incrementZikrCount(zikrId) {
+      if (activeDayIndex === null) return;
+      const day = state.days[activeDayIndex];
+      day.azkar[zikrId] = (day.azkar[zikrId] || 0) + 1;
+      saveState();
+
+      const zikrDef = azkarList.find(z => z.id === zikrId);
+      if (zikrDef && zikrDef.target && day.azkar[zikrId] === zikrDef.target) {
+        showToast(`تقبّل الله! أتممت ${toArabicNum(zikrDef.target)} مرة 🤍`);
+      }
+
+      renderDetailAzkar(day);
+      const btn = document.getElementById(`zikr-btn-${zikrId}`);
+      if (btn) {
+        btn.classList.remove('animate-pop-tap');
+        void btn.offsetWidth;
+        btn.classList.add('animate-pop-tap');
+      }
+    }
+
+    function resetZikrCount(zikrId) {
+      if (activeDayIndex === null) return;
+      const day = state.days[activeDayIndex];
+      day.azkar[zikrId] = 0;
+      saveState();
+      renderDetailAzkar(day);
+    }
+
+    // --- 13. Modals & Global Actions ---
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openEditSubtitleModal() {
+      document.getElementById('input-subtitle').value = state.subtitle;
+      const curMode = scheduleModes[state.modeIndex % scheduleModes.length];
+      document.getElementById('input-mode').value = state.customMode || curMode.full;
+      openModal('modal-subtitle');
+    }
+
+    function saveSubtitleSettings() {
+      const sub = document.getElementById('input-subtitle').value.trim();
+      const mod = document.getElementById('input-mode').value.trim();
+      if (sub) state.subtitle = sub;
+      if (mod) state.customMode = mod;
+      saveState();
+      renderOverview();
+      closeModal('modal-subtitle');
+      showToast('تم حفظ التعديلات ✨');
+    }
+
+    function cycleScheduleMode() {
+      state.customMode = '';
+      state.modeIndex = (state.modeIndex + 1) % scheduleModes.length;
+      saveState();
+      renderOverview();
+    }
+
+    function toggleLockFutureDays() {
+      state.lockFutureDays = !state.lockFutureDays;
+      saveState();
+      renderOverview();
+      showToast(state.lockFutureDays ? 'تم تفعيل القفل التلقائي للأيام الجاية 🔐' : 'تم فتح كل أيام الكامب 🔓');
+    }
+
+    function nextInspiration() {
+      state.inspirationIndex = (state.inspirationIndex + 1) % inspirations.length;
+      saveState();
+      renderOverview();
+    }
+
+    function openDateModal() {
+      document.getElementById('input-start-date').value = state.startDate;
+      openModal('modal-date');
+    }
+
+    function saveStartDate() {
+      const val = document.getElementById('input-start-date').value;
+      if (val) {
+        state.startDate = val;
+        saveState();
+        renderOverview();
+        showToast('تم تحديث تواريخ الكامب 📅');
+      }
+      closeModal('modal-date');
+    }
+
+    function resetDefaultDate() {
+      state.startDate = '2026-11-28';
+      document.getElementById('input-start-date').value = state.startDate;
+      saveState();
+      renderOverview();
+      closeModal('modal-date');
+      showToast('تم الرجوع للتاريخ الافتراضي (السبت ٢٨ نوفمبر)');
+    }
+
+    function openEditTaskModal(dayIdx, taskId) {
+      const task = state.days[dayIdx].tasks.find(t => t.id === taskId);
+      if (!task) return;
+      editingTaskInfo = { dayIdx, taskId };
+      document.getElementById('edit-task-subject').value = task.subject || '';
+      document.getElementById('edit-task-title').value = task.title || '';
+      document.getElementById('edit-task-subtitle').value = task.subtitle || '';
+      openModal('modal-edit-task');
+    }
+
+    function saveEditedTask() {
+      if (!editingTaskInfo) return;
+      const { dayIdx, taskId } = editingTaskInfo;
+      const task = state.days[dayIdx].tasks.find(t => t.id === taskId);
+      const newTitle = document.getElementById('edit-task-title').value.trim();
+      if (task && newTitle) {
+        task.subject = document.getElementById('edit-task-subject').value.trim();
+        task.title = newTitle;
+        task.subtitle = document.getElementById('edit-task-subtitle').value.trim();
+        saveState();
+        if (activeDayIndex !== null) renderDayDetail();
+        else renderOverview();
+        showToast('تم تعديل الدرس ✅');
+      }
+      closeModal('modal-edit-task');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+      openModal('modal-settings');
+    }
+
+    function confirmClearAllData() {
+      state.days = Array.from({ length: 10 }, (_, idx) => createEmptyDay(idx + 1));
+      saveState();
+      if (activeDayIndex !== null) renderDayDetail();
+      else renderOverview();
+      closeModal('modal-settings');
+      showToast('تم تصفير الكامب بالكامل');
+    }
+
+    function exportBackupJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute('href', dataStr);
+      dlAnchor.setAttribute('download', `camp10days_backup_${state.startDate}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast('تم تحميل النسخة الاحتياطية 📥');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.days) && imported.days.length === 10) {
+            state = loadStateFromImported(imported);
+            saveState();
+            applyTheme();
+            if (activeDayIndex !== null) renderDayDetail();
+            else renderOverview();
+            closeModal('modal-settings');
+            showToast('تم استعادة بياناتك بنجاح 🎉');
+          } else {
+            showToast('ملف غير صالح!');
+          }
+        } catch (err) {
+          showToast('حدث خطأ أثناء قراءة الملف');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadStateFromImported(imported) {
+      const merged = { ...structuredClone(defaultState), ...imported };
+      merged.days = merged.days.map((d, i) => ({
+        ...createEmptyDay(i + 1),
+        ...d,
+        tasks: Array.isArray(d.tasks) ? d.tasks : [],
+        prayers: d.prayers || {},
+        azkar: d.azkar || {}
+      }));
+      return merged;
+    }
+
+    function printScheduleA3() {
+      showToast('جاري تجهيز الجدول للطباعة / الحفظ كـ PDF بحجم A3...');
+      setTimeout(() => window.print(), 300);
+    }
+
+    // --- Initialize ---
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      saveState(); // Ensure initial state is persisted immediately
+      renderOverview();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      saveState();
+    });
+  </script>
+</body>
+</html>
