@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة Study Camp</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:850px;margin:25px auto}
+.card{background:white;padding:22px;border-radius:15px;margin-bottom:18px;box-shadow:0 3px 15px #00000010}
+h2{color:#174ea6}
+input,button{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #ccd3df;font-size:16px}
+button{background:#174ea6;color:white;border:0;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.5}
+.item{padding:12px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.good{color:green}.bad{color:#c62828}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+ <h2>لوحة إدارة Study Camp</h2>
+
+ <div class="card" id="loginBox">
+  <h3>دخول المدير</h3>
+  <input id="email" type="email" placeholder="البريد الإلكتروني">
+  <input id="password" type="password" placeholder="كلمة المرور">
+  <button id="loginBtn">تسجيل الدخول</button>
+  <p id="loginMessage"></p>
+ </div>
+
+ <div id="adminPanel" class="hidden">
+  <div class="card">
+   <h3>مرحبًا بك في لوحة الإدارة</h3>
+   <p id="adminEmail"></p>
+   <button id="logoutBtn">تسجيل الخروج</button>
+  </div>
+
+  <div class="card">
+   <h3>إنشاء أكواد تفعيل</h3>
+   <label>عدد الأكواد</label>
+   <input id="quantity" type="number" min="1" max="100" value="10">
+   <label>مدة الاشتراك بالأيام</label>
+   <input id="duration" type="number" min="1" value="20">
+   <button id="generateBtn">إنشاء أكواد التفعيل</button>
+   <p id="generateMessage"></p>
+  </div>
+
+  <div class="card">
+   <h3>أكواد التفعيل</h3>
+   <button id="refreshCodes">تحديث الأكواد</button>
+   <div id="codesList">جارٍ التحميل...</div>
+  </div>
+
+  <div class="card">
+   <h3>قائمة الطلاب</h3>
+   <button id="refreshUsers">تحديث قائمة الطلاب</button>
+   <div id="usersList">جارٍ التحميل...</div>
+  </div>
+ </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyCe8CXyRFpKMzTz6HakrWiXMesX6L-LVJE",
+ authDomain: "study-camp-34fd9.firebaseapp.com",
+ projectId: "study-camp-34fd9",
+ storageBucket: "study-camp-34fd9.firebasestorage.app",
+ messagingSenderId: "67046280391",
+ appId: "1:67046280391:web:bde73589aca2acd9c582e2"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ADMIN_EMAIL = "ghandymhmwd131@gmail.com";
+
+const $ = id => document.getElementById(id);
+
+function message(id,text,success=false){
+ $(id).textContent=text;
+ $(id).className=success?"good":"bad";
+}
+
+$("loginBtn").onclick=async()=>{
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ try{
+  await auth.signInWithEmailAndPassword(email,password);
+  message("loginMessage","تم تسجيل الدخول",true);
+ }catch(e){
+  message("loginMessage","تعذر الدخول: "+e.message);
+ }
+};
+
+$("logoutBtn").onclick=()=>auth.signOut();
+
+auth.onAuthStateChanged(async user=>{
+ $("loginBox").classList.toggle("hidden",!!user);
+ $("adminPanel").classList.add("hidden");
+
+ if(!user)return;
+
+ if(user.email!==ADMIN_EMAIL){
+  await auth.signOut();
+  message("loginMessage","هذا الحساب ليس حساب المدير.");
+  return;
+ }
+
+ if(!user.emailVerified){
+  message("loginMessage","يجب تأكيد البريد الإلكتروني أولًا.");
+  await user.sendEmailVerification();
+  await auth.signOut();
+  return;
+ }
+
+ $("adminEmail").textContent="المدير: "+user.email;
+ $("adminPanel").classList.remove("hidden");
+ loadCodes();
+ loadUsers();
+});
+
+function makeCode(){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ let result="SC-";
+ for(let i=0;i<10;i++){
+  result+=chars[Math.floor(Math.random()*chars.length)];
+ }
+ return result;
+}
+
+$("generateBtn").onclick=async()=>{
+ const quantity=Number($("quantity").value);
+ const duration=Number($("duration").value);
+ const user=auth.currentUser;
+
+ if(!user || user.email!==ADMIN_EMAIL)return;
+ if(!Number.isInteger(quantity)||quantity<1||quantity>100){
+  return message("generateMessage","اختر عددًا من 1 إلى 100.");
+ }
+ if(!Number.isInteger(duration)||duration<1){
+  return message("generateMessage","مدة الاشتراك غير صحيحة.");
+ }
+
+ $("generateBtn").disabled=true;
+ try
