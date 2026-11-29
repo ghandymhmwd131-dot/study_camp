@@ -2167,5 +2167,56 @@
       saveState();
     });
   </script>
+  <script>
+setInterval(() => {
+  let user = window.signedInUser;
+  if(user && localStorage.getItem('campActive_'+user.uid) !== 'yes'){
+    let code = prompt("🔒 دخل كود تفعيل الكامب:");
+    if(code && code.trim() === "CAMP2026"){
+      localStorage.setItem('campActive_'+user.uid,'yes');
+    } else {
+      alert("الكود غلط");
+      firebase.auth().signOut();
+    }
+  }
+}, 1000);
+  </script> 
+  <script>
+setInterval(() => {
+  let user = window.signedInUser;
+  if(user && localStorage.getItem('campActive_'+user.uid) !== 'yes'){
+    let code = prompt("🔒 دخل كود تفعيل الكامب:");
+    if(code && code.trim() === "CAMP2026"){
+      localStorage.setItem('campActive_'+user.uid,'yes');
+    } else {
+      alert("الكود غلط");
+      firebase.auth().signOut();
+    }
+  }
+}, 1000);
+  </script>
+
+<script>
+// كود التفعيل CAMP2026 - بعد تسجيل الدخول
+let codePromptShown = false;
+setInterval(() => {
+  try {
+    let user = (typeof signedInUser !== 'undefined') ? signedInUser : null;
+    if (!user) { codePromptShown = false; return; }
+    if (localStorage.getItem('campActive_' + user.uid) === 'yes') return;
+    if (codePromptShown) return;
+    codePromptShown = true;
+    let code = prompt("🔒 دخل كود تفعيل الكامب:");
+    if (code && code.trim() === "CAMP2026") {
+      localStorage.setItem('campActive_' + user.uid, 'yes');
+      codePromptShown = false;
+    } else {
+      alert("الكود غلط، كلم المستر");
+      codePromptShown = false;
+      auth.signOut();
+    }
+  } catch(e){}
+}, 800);
+</script>
 </body>
 </html>
